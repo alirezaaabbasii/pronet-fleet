@@ -1,4 +1,4 @@
-> **نسخهٔ 0.3.26:** منوهای ترمینال و پیام‌های نصب به انگلیسی برگشتند. [شرح تغییرات](CHANGES-0.3.26.fa.md)
+> **نسخهٔ 0.3.27** — حذف چهار روش QUIC از تست‌ها و بازیابی خودکار. [تغییرات](CHANGES-0.3.27.fa.md)
 
 > **0.3.24:** دانلود چندمنبعی با بررسی هش، آینهٔ قطعه‌ای بستهٔ بزرگ و قطع دانلودهای گیرکرده. [جزئیات](CHANGES-0.3.24.fa.md)
 
@@ -14,7 +14,7 @@
 
 **مدیریت تونل ایران ⇄ خارج: همهٔ حامل‌ها را روی مسیر واقعی شما تست می‌کند، بهترین را انتخاب می‌کند، پشتیبان آماده نگه می‌دارد و خودش سوییچ می‌کند.**
 
-![version](https://img.shields.io/badge/version-0.3.26-blue)
+![version](https://img.shields.io/badge/version-0.3.27-blue)
 ![platform](https://img.shields.io/badge/platform-Linux%20amd64%20%7C%20arm64-lightgrey)
 ![python](https://img.shields.io/badge/python-3.10%2B-green)
 
@@ -42,7 +42,7 @@
 
 Pronet Fleet برعکس کار می‌کند:
 
-۱. **بیش از ۲۰ حامل** را بین دو سرور شما بالا می‌آورد: BackPack، FRP، Chisel، Rathole و wstunnel، روی TCP، raw TCP، UDP، QUIC، KCP، ICMP، WebSocket و HTTP/2.
+۱. **حداکثر ۲۰ حامل پیش‌فرض** را بین دو سرور شما بالا می‌آورد: BackPack، FRP، Chisel، Rathole و wstunnel، روی TCP، raw TCP، UDP، KCP، WebSocket و HTTP/2.
 
 ۲. همه را **روی مسیر واقعی اندازه می‌گیرد**: تأخیر، نوسان، سرعت آپلود و دانلود، دوام بعد از بیکاری و سالم‌بودن داده.
 
@@ -98,7 +98,7 @@ Pronet Fleet برعکس کار می‌کند:
 </div>
 
 ```bash
-bash -c 'p=$(curl -fsSL --connect-timeout 10 --max-time 45 https://cdn.jsdelivr.net/gh/alirezaaabbasii/pronet-fleet@main/installers/0.3.26/install.sh) && test -n "$p" && bash -n <<< "$p" && sudo bash -s -- "$@" <<< "$p"' --
+bash -c 'p=$(curl -fsSL --connect-timeout 10 --max-time 45 https://cdn.jsdelivr.net/gh/alirezaaabbasii/pronet-fleet@main/installers/0.3.27/install.sh) && test -n "$p" && bash -n <<< "$p" && sudo bash -s -- "$@" <<< "$p"' --
 ```
 
 [فایل نصب روی GitHub](install.sh). اگر آدرس CDN روی سرورتان در دسترس نیست، آدرس مستقیم GitHub را اجرا کنید.
@@ -120,7 +120,7 @@ bash -c 'p=$(curl -fsSL --connect-timeout 10 --max-time 45 https://raw.githubuse
 </div>
 
 ```bash
-bash -c 'p=$(curl -fsSL --connect-timeout 10 --max-time 45 https://cdn.jsdelivr.net/gh/alirezaaabbasii/pronet-fleet@main/installers/0.3.26/install.sh) && test -n "$p" && bash -n <<< "$p" && sudo bash -s -- "$@" <<< "$p"' -- join PNF1-...
+bash -c 'p=$(curl -fsSL --connect-timeout 10 --max-time 45 https://cdn.jsdelivr.net/gh/alirezaaabbasii/pronet-fleet@main/installers/0.3.27/install.sh) && test -n "$p" && bash -n <<< "$p" && sudo bash -s -- "$@" <<< "$p"' -- join PNF1-...
 ```
 
 <div dir="rtl">
@@ -233,13 +233,13 @@ sudo pronet uninstall
 
 ## نصب بدون دسترسی به گیت‌هاب
 
-نصب‌کنندهٔ آنلاین، ZIP پایهٔ 0.3.12 و ZIP کوچک به‌روزرسانی 0.3.26 را جداگانه با SHA256 بررسی و نسخهٔ جدید را می‌سازد. برای نصب آفلاین، ZIP کامل `pronet-fleet-0.3.26.zip` و `get.sh` را با scp روی سرور بریزید:
+نصب‌کنندهٔ آنلاین، ZIP پایهٔ 0.3.12 و ZIP کوچک به‌روزرسانی 0.3.27 را جداگانه با SHA256 بررسی و نسخهٔ جدید را می‌سازد. برای نصب آفلاین، ZIP کامل `pronet-fleet-0.3.27.zip` و `get.sh` را با scp روی سرور بریزید:
 
 </div>
 
 ```bash
-sudo PRONET_ZIP=/root/pronet-fleet-0.3.26.zip bash get.sh                  # ایران
-sudo PRONET_ZIP=/root/pronet-fleet-0.3.26.zip bash get.sh join PNF1-...    # خارج
+sudo PRONET_ZIP=/root/pronet-fleet-0.3.27.zip bash get.sh                  # ایران
+sudo PRONET_ZIP=/root/pronet-fleet-0.3.27.zip bash get.sh join PNF1-...    # خارج
 ```
 
 <div dir="rtl">
@@ -334,7 +334,7 @@ sudo pronet pair --full-test
 
 این حالت UDP را از مسیر مستقلِ دارای احراز اصالت و کنترل تکرار بسته عبور می‌دهد، نه از ورودی TCP حالت استاندارد. رمزنگاری محتوای کاربر را خود WireGuard انجام می‌دهد. هر رله حداکثر ۱۰۲۴ نشست و مهلت بیکاری ۱۲۰ ثانیه دارد. تعویض حامل نشست‌های UDP رله را بازسازی می‌کند؛ وایرگارد می‌تواند با بستهٔ معتبر مقصد peer را تازه کند، ولی قطع نشدن بازی تضمین نمی‌شود.
 
-نامزدها: GRE، حامل‌های لایهٔ ۳ BackPack شامل UDP و معکوس، QUIC و معکوس، UDP/FEC، PCK و معکوس، PCK/FEC و SNI. حامل صرفاً TCP، ICMP آزمایشی و Spoof اضطراری در این حالت نیستند. تست پیشرفتهٔ Gaming با تأیید کاربر حافظه را کنار می‌گذارد و همین فهرست سازگار با UDP را کامل بررسی می‌کند.
+نامزدها: GRE، حامل‌های لایهٔ ۳ BackPack شامل UDP و معکوس، UDP/FEC، PCK و معکوس، PCK/FEC و SNI. حامل صرفاً TCP، ICMP آزمایشی و Spoof اضطراری در این حالت نیستند. تست پیشرفتهٔ Gaming با تأیید کاربر حافظه را کنار می‌گذارد و همین فهرست سازگار با UDP را کامل بررسی می‌کند.
 
 آزمون از بسته‌های ۶۴، ۵۱۲ و ۱۲۰۰ بایتی با حدود ۵۰ نمونه در ثانیه استفاده می‌کند: ۶ ثانیه خلوت و ۶ ثانیه زیر بار UDP رفت‌وبرگشتی کنترل‌شدهٔ حدود یک مگابیت در هر جهت، سپس بررسی ادامهٔ ارتباط پس از بیکاری. این بار، اشباع لینک یا اندازه‌گیری ظرفیت دانلود نیست. تست هر دو جهت انجام می‌شود و نامزدهای نهایی باید سه دور طولانی‌تر ۱۲+۱۲ ثانیه را قبول شوند. آزمون حامل‌ها برای جلوگیری از تداخل اندازه‌گیری هم‌زمان اجرا نمی‌شود.
 
