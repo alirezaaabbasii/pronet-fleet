@@ -5,8 +5,8 @@ set -euo pipefail
 umask 077
 OWNER_REPO="alirezaaabbasii/pronet-fleet"
 REPO_REF="main"
-VERSION="0.3.26"
-INSTALLER_SHA256="a65508f823c2ea249a0276a8a7b4b508d7de45e5ae4163297aa80677fba69a84"
+VERSION="0.3.27"
+INSTALLER_SHA256="decd1d3026e633c1cc6eb210de8525aa8d91725e5ab3108276e22f906277755e"
 say() { printf '[pronet] %s\n' "$*"; }
 fail() { printf '[pronet] error: %s\n' "$*" >&2; exit 1; }
 command -v curl >/dev/null 2>&1 || fail 'curl is required.'

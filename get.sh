@@ -10,20 +10,20 @@
 # Existing tunnels, routes, firewall policy and panel configuration are untouched.
 #
 # Optional:
-#   PRONET_ZIP=/root/pronet-fleet-0.3.26.zip   use a file already copied to the server
+#   PRONET_ZIP=/root/pronet-fleet-0.3.27.zip   use a file already copied to the server
 #   PRONET_URL=https://mirror/...zip          use a mirror if GitHub is slow/blocked
 #   PRONET_NO_MENU=1                          install only
 #   bash get.sh --iran-mirrors               temporary Ubuntu mirror test for Iran installation
 set -euo pipefail
 umask 077
 
-VERSION="0.3.26"
+VERSION="0.3.27"
 OWNER_REPO="alirezaaabbasii/pronet-fleet"
 REPO_REF="main"
-SHA256="563b8f1eeca91fe3ff3592733fbbc16f8579c5925cbd36792ecaffe22810db3e"
+SHA256="541ce452feb957fed745d66ac808c10213752ad3e131022154f263cf67ed6437"
 BASE_VERSION="0.3.12"
 BASE_SHA256="3f1c4483c41c1f288281dabb789289888e043a9132e1d99f814929e55ba2fb37"
-UPDATE_SHA256="395942e480da8c8b5b30838625cef5f4f602e725b7a621067074f11aa1b07090"
+UPDATE_SHA256="1feb8870fc2007ea744029ca8053f5dd8132a45ee3e7bcdfe14bbc15a5eecaa7"
 BASE_URL="https://raw.githubusercontent.com/${OWNER_REPO}/main/dist/pronet-fleet-${BASE_VERSION}.zip"
 UPDATE_URL="https://raw.githubusercontent.com/${OWNER_REPO}/main/dist/pronet-fleet-${VERSION}-update.zip"
 

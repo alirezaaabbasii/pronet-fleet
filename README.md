@@ -1,4 +1,4 @@
-> **0.3.26:** Restored the English terminal menus and installer prompts. [Release notes](CHANGES-0.3.26.fa.md).
+> **0.3.27** — QUIC excluded from all new carrier tests and recovery. 20 default candidates, 8 Gaming candidates. [Notes](CHANGES-0.3.27.fa.md)
 
 > **0.3.24:** verified multi-source downloads, small-part archive mirror, bounded stalled transfers and complete-download foreign join commands. [Details](CHANGES-0.3.24.fa.md).
 
@@ -14,7 +14,7 @@
 
 **Iran ⇄ foreign tunnel manager: it tests every carrier on your real route, picks the best one, keeps warm standbys and fails over by itself.**
 
-![version](https://img.shields.io/badge/version-0.3.26-blue)
+![version](https://img.shields.io/badge/version-0.3.27-blue)
 ![platform](https://img.shields.io/badge/platform-Linux%20amd64%20%7C%20arm64-lightgrey)
 ![python](https://img.shields.io/badge/python-3.10%2B-green)
 ![carriers](https://img.shields.io/badge/carriers-20%2B-orange)
@@ -38,7 +38,7 @@ Run `sudo pronet`, choose Standard or Gaming, select the Iran IP, enter the clie
 Most tunnel scripts make you pick a protocol, hope it survives the filtering on *your* route, and fix it by hand when it dies at 3 a.m.
 Pronet Fleet does the opposite:
 
-1. It **starts 20+ carriers** (BackPack, FRP, Chisel, Rathole, wstunnel, over TCP, raw TCP, UDP, QUIC, KCP, ICMP, WebSocket and HTTP/2) between your two servers.
+1. It **screens up to 20 default carriers** (BackPack, FRP, Chisel, Rathole, wstunnel, over TCP, raw TCP, UDP, KCP, WebSocket and HTTP/2) between your two servers.
 2. It **measures them on the real route**: latency, jitter, upload and download, idle survival, half-close, data integrity.
 3. It **keeps the best one as primary plus two warm standbys** from *different* protocol families, so one filtering rule can't take out all three.
 4. It **watches them every minute** and switches users to a standby on its own when the primary dies.
@@ -91,7 +91,7 @@ Your clients always use the same `IRAN_IP:PORT`. Carrier changes happen behind t
 **1. Iran server (always start here)**
 
 ```bash
-bash -c 'p=$(curl -fsSL --connect-timeout 10 --max-time 45 https://cdn.jsdelivr.net/gh/alirezaaabbasii/pronet-fleet@main/installers/0.3.26/install.sh) && test -n "$p" && bash -n <<< "$p" && sudo bash -s -- "$@" <<< "$p"' --
+bash -c 'p=$(curl -fsSL --connect-timeout 10 --max-time 45 https://cdn.jsdelivr.net/gh/alirezaaabbasii/pronet-fleet@main/installers/0.3.27/install.sh) && test -n "$p" && bash -n <<< "$p" && sudo bash -s -- "$@" <<< "$p"' --
 ```
 
 [Installer on GitHub](install.sh). The direct GitHub entry point is also available.
@@ -109,7 +109,7 @@ Iran sets up the coordinator and prints **one command** for the foreign server. 
 **2. Foreign server**: paste the whole line printed on Iran, for example:
 
 ```bash
-bash -c 'p=$(curl -fsSL --connect-timeout 10 --max-time 45 https://cdn.jsdelivr.net/gh/alirezaaabbasii/pronet-fleet@main/installers/0.3.26/install.sh) && test -n "$p" && bash -n <<< "$p" && sudo bash -s -- "$@" <<< "$p"' -- join PNF1-...
+bash -c 'p=$(curl -fsSL --connect-timeout 10 --max-time 45 https://cdn.jsdelivr.net/gh/alirezaaabbasii/pronet-fleet@main/installers/0.3.27/install.sh) && test -n "$p" && bash -n <<< "$p" && sudo bash -s -- "$@" <<< "$p"' -- join PNF1-...
 ```
 
 > The join line contains a one-time secret. Don't post it anywhere.
@@ -162,12 +162,11 @@ bash -c 'p=$(curl -fsSL --connect-timeout 10 --max-time 45 https://cdn.jsdelivr.
 | `gre` | Linux kernel GRE | Native GRE over IPv4 (IP protocol 47), independent of BackPack |
 | `bp-l3-pck`, `bp-l3-pck-reverse`, `bp-l3-pck-fec` | BackPack L3 | raw TCP (PCK); reverse = foreign dials; FEC variant |
 | `bp-l3-udp`, `bp-l3-udp-reverse`, `bp-l3-udp-fec` | BackPack L3 | UDP |
-| `bp-l3-quic`, `bp-l3-quic-reverse` | BackPack L3 | QUIC |
 | `bp-l3-sni` | BackPack L3 | SNI-shaped TCP |
 | `bp-l3-xdi` | BackPack L3 | ICMP (experimental, not in the default set) |
-| `bp-stealth`, `bp-pck`, `bp-quic`, `bp-kcp` | BackPack reverse | stealth TCP / raw TCP / QUIC / KCP |
+| `bp-stealth`, `bp-pck`, `bp-kcp` | BackPack reverse | stealth TCP / raw TCP / KCP |
 | `bp-direct-stealth` | BackPack direct | stealth TCP |
-| `frp-tls`, `frp-quic` | FRP | TLS over TCP / QUIC |
+| `frp-tls` | FRP | TLS over TCP |
 | `chisel` | Chisel | SSH over HTTP |
 | `rathole-noise` | Rathole | Noise-encrypted TCP |
 | `wstunnel-wss`, `wstunnel-h2` | wstunnel | WebSocket over TLS / HTTP/2 |
@@ -235,14 +234,14 @@ This removes Pronet's services, tagged firewall rules, nftables tables, state, c
 
 ## Offline install (GitHub blocked on a server)
 
-The online installer verifies the 0.3.12 base ZIP and the small 0.3.26 update ZIP before assembling the new version. For offline installation, use the complete `pronet-fleet-0.3.26.zip` with `get.sh`, then:
+The online installer verifies the 0.3.12 base ZIP and the small 0.3.27 update ZIP before assembling the new version. For offline installation, use the complete `pronet-fleet-0.3.27.zip` with `get.sh`, then:
 
 ```bash
-sudo PRONET_ZIP=/root/pronet-fleet-0.3.26.zip bash get.sh                  # Iran
-sudo PRONET_ZIP=/root/pronet-fleet-0.3.26.zip bash get.sh join PNF1-...    # foreign
+sudo PRONET_ZIP=/root/pronet-fleet-0.3.27.zip bash get.sh                  # Iran
+sudo PRONET_ZIP=/root/pronet-fleet-0.3.27.zip bash get.sh join PNF1-...    # foreign
 ```
 
-`get.sh` checks the ZIP's SHA256 before installing. You can also use a mirror with `PRONET_URL=https://…/pronet-fleet-0.3.26.zip`.
+`get.sh` checks the ZIP's SHA256 before installing. You can also use a mirror with `PRONET_URL=https://…/pronet-fleet-0.3.27.zip`.
 
 ## FAQ
 
@@ -419,7 +418,7 @@ On Iran choose **2) Gaming tunnel** from the registered main menu, **4) Gaming t
 
 Gaming is a separate data path: bounded, authenticated, replay-checked UDP relays preserve datagram boundaries and isolate client sessions, instead of wrapping game datagrams in the standard TCP gateway. WireGuard supplies payload encryption. Each relay caps sessions at 1,024, expires idle mappings after 120 seconds and bounds packet processing. Changing carriers recreates mappings; authenticated WireGuard traffic can update the peer endpoint, but a game can still disconnect during failover.
 
-Eligible carriers: native GRE, BackPack L3 UDP and reverse UDP, L3 QUIC and reverse QUIC, UDP/FEC, PCK and reverse PCK, PCK/FEC and SNI. Each must actually carry UDP; family names alone do not qualify. TCP-only stream adapters, experimental ICMP and Spoof emergency mode are excluded from gaming. An explicit advanced gaming retry bypasses memory over this gaming-compatible list; it never silently becomes a TCP-only tunnel.
+Eligible carriers: native GRE, BackPack L3 UDP and reverse UDP, UDP/FEC, PCK and reverse PCK, PCK/FEC and SNI. Each must actually carry UDP; family names alone do not qualify. TCP-only stream adapters, experimental ICMP and Spoof emergency mode are excluded from gaming. An explicit advanced gaming retry bypasses memory over this gaming-compatible list; it never silently becomes a TCP-only tunnel.
 
 Qualification sends sequenced authenticated packets with 64/512/1,200-byte payloads at roughly 50 probes/sec. Each screening direction measures six seconds idle and six seconds under paced bidirectional UDP echo load (~1 Mbit/sec payload each way). This is controlled load, **not saturation or an available-bandwidth estimate**. Up to five finalists are considered; winners must pass three longer 12+12-second stability runs. Latency measurements are serialized per link to avoid contaminating another candidate. Idle recovery and both directions are checked.
 
