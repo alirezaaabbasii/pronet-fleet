@@ -1,4 +1,4 @@
-> **0.3.29** — Hashem mode calls the installed official Sarab CLI. Requires Hashem Pro and Linux 6.6+. [Setup](DIRECT.fa.md)
+> **0.3.30** — Pronet Direct (Iran 14, fresh 6): independent Fleet paths and one XHTTP profile. No Hashem installation required. [Setup](DIRECT.fa.md)
 
 > **0.3.27** — QUIC excluded from all new carrier tests and recovery. 20 default candidates, 8 Gaming candidates. [Notes](CHANGES-0.3.27.fa.md)
 
@@ -16,7 +16,7 @@
 
 **Iran ⇄ foreign tunnel manager: it tests every carrier on your real route, picks the best one, keeps warm standbys and fails over by itself.**
 
-![version](https://img.shields.io/badge/version-0.3.29-blue)
+![version](https://img.shields.io/badge/version-0.3.30-blue)
 ![platform](https://img.shields.io/badge/platform-Linux%20amd64%20%7C%20arm64-lightgrey)
 ![python](https://img.shields.io/badge/python-3.10%2B-green)
 ![carriers](https://img.shields.io/badge/carriers-20%2B-orange)
@@ -93,7 +93,7 @@ Your clients always use the same `IRAN_IP:PORT`. Carrier changes happen behind t
 **1. Iran server (always start here)**
 
 ```bash
-bash -c 'p=$(curl -fsSL --connect-timeout 10 --max-time 45 https://cdn.jsdelivr.net/gh/alirezaaabbasii/pronet-fleet@main/installers/0.3.29/install.sh) && test -n "$p" && bash -n <<< "$p" && sudo bash -s -- "$@" <<< "$p"' --
+bash -c 'p=$(curl -fsSL --connect-timeout 10 --max-time 45 https://cdn.jsdelivr.net/gh/alirezaaabbasii/pronet-fleet@main/installers/0.3.30/install.sh) && test -n "$p" && bash -n <<< "$p" && sudo bash -s -- "$@" <<< "$p"' --
 ```
 
 [Installer on GitHub](install.sh). The direct GitHub entry point is also available.
@@ -111,7 +111,7 @@ Iran sets up the coordinator and prints **one command** for the foreign server. 
 **2. Foreign server**: paste the whole line printed on Iran, for example:
 
 ```bash
-bash -c 'p=$(curl -fsSL --connect-timeout 10 --max-time 45 https://cdn.jsdelivr.net/gh/alirezaaabbasii/pronet-fleet@main/installers/0.3.29/install.sh) && test -n "$p" && bash -n <<< "$p" && sudo bash -s -- "$@" <<< "$p"' -- join PNF1-...
+bash -c 'p=$(curl -fsSL --connect-timeout 10 --max-time 45 https://cdn.jsdelivr.net/gh/alirezaaabbasii/pronet-fleet@main/installers/0.3.30/install.sh) && test -n "$p" && bash -n <<< "$p" && sudo bash -s -- "$@" <<< "$p"' -- join PNF1-...
 ```
 
 > The join line contains a one-time secret. Don't post it anywhere.
@@ -236,14 +236,14 @@ This removes Pronet's services, tagged firewall rules, nftables tables, state, c
 
 ## Offline install (GitHub blocked on a server)
 
-The online installer verifies the 0.3.12 base ZIP and the small 0.3.29 update ZIP before assembling the new version. For offline installation, use the complete `pronet-fleet-0.3.29.zip` with `get.sh`, then:
+The online installer verifies the 0.3.12 base ZIP and the small 0.3.30 update ZIP before assembling the new version. For offline installation, use the complete `pronet-fleet-0.3.30.zip` with `get.sh`, then:
 
 ```bash
-sudo PRONET_ZIP=/root/pronet-fleet-0.3.29.zip bash get.sh                  # Iran
-sudo PRONET_ZIP=/root/pronet-fleet-0.3.29.zip bash get.sh join PNF1-...    # foreign
+sudo PRONET_ZIP=/root/pronet-fleet-0.3.30.zip bash get.sh                  # Iran
+sudo PRONET_ZIP=/root/pronet-fleet-0.3.30.zip bash get.sh join PNF1-...    # foreign
 ```
 
-`get.sh` checks the ZIP's SHA256 before installing. You can also use a mirror with `PRONET_URL=https://…/pronet-fleet-0.3.29.zip`.
+`get.sh` checks the ZIP's SHA256 before installing. You can also use a mirror with `PRONET_URL=https://…/pronet-fleet-0.3.30.zip`.
 
 ## FAQ
 
