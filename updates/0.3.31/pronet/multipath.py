@@ -49,6 +49,7 @@ def validate(c):
     check(c.get("count") in (4,8) and type(c["count"]) is int,"Choose 4 or 8 links")
     check(port(c.get("base"))>=1024 and c["base"]+c["count"]<=65536, "Invalid UDP range")
     check(port(c.get("port"))>=1024,"Use a dedicated unprivileged service port")
+    check(c["port"] not in range(c["base"],c["base"]+c["count"]),"Service and lane ports must differ")
     check(type(c.get("slot")) is int and 1<=c["slot"]<=8000,"Invalid network slot")
     net=ipaddress.ip_network(c["net"])
     check(isinstance(net,ipaddress.IPv4Network) and net.prefixlen==27 and
@@ -208,10 +209,7 @@ class Link:
     def route(self,active):
         if active==self.active:
             return
-        if self.iran:
-            use=active
-        else:
-            use=active
+        use=active
         cmd=["ip","-4","route","replace","table",self.table]
         if not use:
             cmd+=["blackhole",self.dest,"proto",PROTO,"metric","10"]
@@ -279,3 +277,188 @@ def serve(ident):
         signal.signal(sig,lambda *_: link.stop.set())
     with lock(folder/"run.lock",blocking=False):
         link.serve()
+
+
+def unit_file(ident):
+    return UNITS/("pronetf-mp-"+checked_id(ident)+".service")
+
+
+def unit_body(ident):
+    return f"""# Pronet Fleet owner={checked_id(ident)}000000000000
+[Unit]
+Description=Pronet Multipath {ident}
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 {APP}/main.py multipath-run {ident}
+UMask=0077
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=60
+[Install]
+WantedBy=multi-user.target
+"""
+
+
+def check_owned(file,ident):
+    check(not file.is_symlink() and file.is_file() and file.read_text().splitlines()[:1]==unit_body(ident).splitlines()[:1],
+          "Not an owned multipath service")
+
+
+def launch(folder,plan):
+    ident=plan["config"]["id"]
+    unit=unit_file(ident)
+    check(not unit.exists() and not unit.is_symlink(),"Service exists. Check status before changing it.")
+    Link(folder,plan["config"],plan["role"],plan["peer"]).preflight()
+    write_json(folder/"plan.json",plan)
+    atomic_write(unit,unit_body(ident),0o644)
+    run("systemctl","daemon-reload")
+    try:
+        run("systemctl","enable","--now",unit.name,timeout=60)
+        limit=time.monotonic()+30
+        while time.monotonic()<limit:
+            status=read_json(folder/"status.json",{})
+            if 0 <= time.time()-status.get("updated",0)<6:
+                return
+            if run("systemctl","is-active",unit.name,check=False)=="failed":
+                break
+            time.sleep(1)
+        raise PronetError("No recent health sample; inspect journalctl -u "+unit.name)
+    except BaseException:
+        run("systemctl","disable","--now",unit.name,timeout=70,check=False)
+        raise
+
+
+def summary(c,say):
+    say(f"{c['id']} | {c['iran']} -> {c['foreign']} | TCP+UDP {c['port']} | {c['count']} lanes")
+    say(f"Allow UDP {c['base']}-{c['base']+c['count']-1} between the two peers in BOTH directions.")
+    say(f"Reserved network {c['net']} | table {42000+c['slot']} | priority {12000+c['slot']}")
+    if c.get("iran6"):
+        say("IPv6 peers: "+c["iran6"]+" / "+c["foreign6"])
+
+
+def prepare(c,role):
+    validate(c)
+    folder=HOME/checked_id(c["id"])
+    check(not folder.exists(),"A plan with this ID already exists.")
+    folder.mkdir(mode=0o700,parents=True)
+    try:
+        keys=generate(folder,c)
+        plan=dict(config=c,role=role,public=keys)
+        write_json(folder/"plan.json",plan)
+    except BaseException:
+        shutil.rmtree(folder)
+        raise
+    return folder,plan
+
+
+def menu(cli):
+    cli.root_linux()
+    ask,say=cli.ask,cli.say
+    say("Pronet Multipath | experimental kernel WireGuard | 4 or 8 lanes | no Hashem")
+    say("Dedicated public IPv4 on both sides. Check firewalls, forwarding and provider policy first.")
+    cli.menu_options([("1","Iran: new plan and public offer"),("2","Foreign: receive offer and start"),
+                      ("3","Iran: receive answer and start"),("4","Status and public pairing data"),
+                      ("5","Stop and disable"),("6","Start saved link"),("7","Remove stopped plan"),
+                      ("8","Iran: generate optional XHTTP plan for this link"),("0","Back")])
+    choice=ask("Select","0")
+    if choice=="0": return
+    check(choice in tuple("12345678"),"Select a listed action")
+    HOME.mkdir(mode=0o700,parents=True,exist_ok=True)
+    check(not HOME.is_symlink() and HOME.stat().st_uid==0 and not HOME.stat().st_mode & 0o077,
+          "Multipath config directory must be private and root-owned")
+    if choice=="1":
+        slot=secrets.randbelow(8000)+1
+        count=int(ask("Parallel lanes (4 or 8)","4"))
+        c=dict(v=1,id=secrets.token_hex(6),iran=ipv4(ask("Iran public IPv4")),foreign=ipv4(ask("Foreign public IPv4")),
+               count=count,port=int(ask("New dedicated service port on both servers","3443")),
+               base=int(ask("First UDP lane port on both servers",str(32000+slot))),
+               net=ask("Dedicated /27 not in use",f"10.{128+slot//256}.{slot%256}.0/27"),slot=slot)
+        if ask("Use IPv6 for half the lanes? [y/N]","n").lower()=="y":
+            for field in ("iran6","foreign6"):
+                c[field]=str(ipaddress.IPv6Address(ask(field+" public IPv6")))
+        validate(c)
+        summary(c,say)
+        if ask("Create keys and save plan only? [y/N]","n").lower()!="y":return
+        folder,plan=prepare(c,"iran")
+        say("Copy this public offer over a trusted channel to Foreign option 2:")
+        say(bundle(c,"iran",plan["public"]))
+        say("Use option 8 for a new XHTTP inbound; use option 3 to finish.")
+        return
+    if choice=="2":
+        c,keys=unpack(ask("Public offer from Iran"),"iran")
+        summary(c,say)
+        say("Trust only your own Iran endpoint. Service must listen on 0.0.0.0. Verify the plan.")
+        if ask("Type START to configure this foreign host")!="START":return
+        folder,plan=prepare(c,"foreign")
+        plan["peer"]=keys
+        write_json(folder/"plan.json",plan)
+        launch(folder,plan)
+        say("Copy this public answer over a trusted channel to Iran option 3:")
+        say(bundle(c,"foreign",plan["public"]))
+        return
+    if choice=="3":
+        c,keys=unpack(ask("Public answer from foreign"),"foreign")
+        folder=HOME/c["id"]
+        plan=read_json(folder/"plan.json")
+        check(plan["role"]=="iran" and c==plan["config"] and "peer" not in plan,"No matching pending Iran plan")
+        summary(c,say)
+        if ask("Type START to configure this Iran host")!="START":return
+        plan["peer"]=keys
+        write_json(folder/"plan.json",plan)
+        launch(folder,plan)
+        say("Started. Check option 4 after two successful probes on both servers.")
+        return
+    folders=sorted(p for p in HOME.iterdir() if re.fullmatch("[a-f0-9]{12}",p.name)
+                   and not p.is_symlink() and (p/"plan.json").is_file())
+    check(folders,"No local multipath plans")
+    for index,folder in enumerate(folders,1):
+        saved=read_json(folder/"plan.json")
+        say(f"{index}) {saved['role']} {folder.name} / port {saved['config']['port']}")
+    index=int(ask("Choose plan (0 cancels)","0"))
+    if index==0:return
+    check(1<=index<=len(folders),"Unknown plan")
+    folder=folders[index-1]
+    plan=read_json(folder/"plan.json")
+    c=validate(plan["config"])
+    ident=checked_id(folder.name)
+    check(ident==c["id"],"Plan ID mismatch")
+    summary(c,say)
+    unit=unit_file(ident)
+    if choice=="4":
+        state=run("systemctl","is-active",unit.name,check=False)
+        status=read_json(folder/"status.json",{})
+        if state=="active" and 0<=time.time()-status.get("updated",0)<12:
+            say(f"Live lanes {len(status['active'])}/{c['count']} | active indexes {status['active']}")
+        else:
+            say("No fresh sample. Unit: "+state)
+        say(bundle(c,plan["role"],plan["public"]))
+    elif choice=="5":
+        check_owned(unit,ident)
+        if ask("Type STOP to stop and disable this link")=="STOP":
+            run("systemctl","disable","--now",unit.name,timeout=70)
+    elif choice=="6":
+        check("peer" in plan,"Complete pairing first.")
+        if unit.exists():
+            check_owned(unit,ident)
+            run("systemctl","enable","--now",unit.name,timeout=60)
+        else:
+            launch(folder,plan)
+        if plan["role"]=="foreign":say(bundle(c,"foreign",plan["public"]))
+    elif choice=="7":
+        if ask("Enter the plan ID to delete its keys and files")!=ident:return
+        if unit.exists():
+            check_owned(unit,ident)
+            check(run("systemctl","is-active",unit.name,check=False) in ("inactive","failed"),"Stop the link first")
+            run("systemctl","disable",unit.name)
+            unit.unlink()
+            run("systemctl","daemon-reload")
+        shutil.rmtree(folder)
+    elif choice=="8":
+        check(plan["role"]=="iran","Generate the direct plan on Iran only")
+        from .direct import export
+        check(not (folder/"direct.json").exists(),"Already generated. Read direct.json in the plan folder.")
+        out=export(c["iran"],c["port"],ask,say,ROOT,endpoint=c["foreign"],independent=True)
+        write_json(folder/"direct.json",dict(path=str(out)))
+        say("After adding the inbound to the foreign core, use sudo pronet pronet-direct > 2 for hosts or 3 for test JSON.")

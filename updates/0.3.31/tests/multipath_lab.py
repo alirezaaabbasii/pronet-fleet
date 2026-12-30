@@ -83,13 +83,21 @@ for phase in [1,2,3]:
     for c in clients:
         msg=b'Q'*8192
         c.sendall(msg)
-        assert c.recv(len(msg),socket.MSG_WAITALL)==msg
+        buf=bytearray()
+        while len(buf)<len(msg):
+            piece=c.recv(len(msg)-len(buf))
+            assert piece,('unexpected EOF',phase,len(buf))
+            buf.extend(piece)
+        assert buf==msg,('payload mismatch',phase,len(buf))
     udp.sendto(b'udp',dest)
-    assert udp.recv(64)==b'udp'
+    assert udp.recv(64)==b'udp', 'unexpected UDP payload'
     (root/str(phase)).touch()
 """)
         for phase in [1,2,3]:
             if phase==2:
+                used=[i for i in range(n) if int(ns(a,"cat",f"/sys/class/net/pnm35w{i}/statistics/tx_bytes"))>5000]
+                assert len(used)>1, ("no load sharing",used)
+                print("data lanes active",used,flush=True)
                 # Block all outer UDP lanes except one, without touching inner TCP state.
                 ns(a,"nft","add","table","ip","testloss")
                 ns(a,"nft","add","chain","ip","testloss","out","{ type filter hook output priority 0; }")
