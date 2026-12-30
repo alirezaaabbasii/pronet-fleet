@@ -1,0 +1,31 @@
+name: PG551 subscription failover lab
+on:
+  workflow_dispatch:
+  push:
+    branches: [validation/pg551-failover]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - working-directory: integrations/pg551
+        run: |
+          set -eu
+          mkdir stock
+          for n in xray links; do
+            curl -fsSL --retry 3 "https://raw.githubusercontent.com/PasarGuard/panel/v5.5.1/app/subscription/$n.py" -o stock/$n.py
+          done
+          python3 adapter.py stock overlay 3443
+          base=https://github.com/XTLS/Xray-core/releases/download/v26.12.22/Xray-linux-64.zip
+          curl -fsSL --retry 3 "$base" -o core.zip
+          curl -fsSL --retry 3 "$base.dgst" -o core.dgst
+          grep -Fi "$(sha256sum core.zip | cut -d' ' -f1)" core.dgst
+          unzip -q core.zip xray
+          chmod +x xray
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=localhost -addext subjectAltName=DNS:localhost -keyout key.pem -out crt.pem 2>/dev/null
+          SSL_CERT_FILE="$PWD/crt.pem" python3 lab.py
