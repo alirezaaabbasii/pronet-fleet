@@ -1,4 +1,4 @@
-> **نسخهٔ 0.3.28** — ساخت تانل مستقل دانلود مستقیم هاشم با دستور sudo pronet direct-download و [راهنمای پاسارگارد](DIRECT.fa.md)
+> **نسخهٔ 0.3.29** — اجرای رسمی Sarab با Hashem Pro نصب‌شده و کرنل 6.6 یا جدیدتر. [راهنمای نصب و تنظیم پاسارگارد](DIRECT.fa.md)
 
 > **نسخهٔ 0.3.27** — حذف چهار روش QUIC از تست‌ها و بازیابی خودکار. [تغییرات](CHANGES-0.3.27.fa.md)
 
@@ -16,7 +16,7 @@
 
 **مدیریت تونل ایران ⇄ خارج: همهٔ حامل‌ها را روی مسیر واقعی شما تست می‌کند، بهترین را انتخاب می‌کند، پشتیبان آماده نگه می‌دارد و خودش سوییچ می‌کند.**
 
-![version](https://img.shields.io/badge/version-0.3.28-blue)
+![version](https://img.shields.io/badge/version-0.3.29-blue)
 ![platform](https://img.shields.io/badge/platform-Linux%20amd64%20%7C%20arm64-lightgrey)
 ![python](https://img.shields.io/badge/python-3.10%2B-green)
 
@@ -100,7 +100,7 @@ Pronet Fleet برعکس کار می‌کند:
 </div>
 
 ```bash
-bash -c 'p=$(curl -fsSL --connect-timeout 10 --max-time 45 https://cdn.jsdelivr.net/gh/alirezaaabbasii/pronet-fleet@main/installers/0.3.28/install.sh) && test -n "$p" && bash -n <<< "$p" && sudo bash -s -- "$@" <<< "$p"' --
+bash -c 'p=$(curl -fsSL --connect-timeout 10 --max-time 45 https://cdn.jsdelivr.net/gh/alirezaaabbasii/pronet-fleet@main/installers/0.3.29/install.sh) && test -n "$p" && bash -n <<< "$p" && sudo bash -s -- "$@" <<< "$p"' --
 ```
 
 [فایل نصب روی GitHub](install.sh). اگر آدرس CDN روی سرورتان در دسترس نیست، آدرس مستقیم GitHub را اجرا کنید.
@@ -122,7 +122,7 @@ bash -c 'p=$(curl -fsSL --connect-timeout 10 --max-time 45 https://raw.githubuse
 </div>
 
 ```bash
-bash -c 'p=$(curl -fsSL --connect-timeout 10 --max-time 45 https://cdn.jsdelivr.net/gh/alirezaaabbasii/pronet-fleet@main/installers/0.3.28/install.sh) && test -n "$p" && bash -n <<< "$p" && sudo bash -s -- "$@" <<< "$p"' -- join PNF1-...
+bash -c 'p=$(curl -fsSL --connect-timeout 10 --max-time 45 https://cdn.jsdelivr.net/gh/alirezaaabbasii/pronet-fleet@main/installers/0.3.29/install.sh) && test -n "$p" && bash -n <<< "$p" && sudo bash -s -- "$@" <<< "$p"' -- join PNF1-...
 ```
 
 <div dir="rtl">
@@ -235,13 +235,13 @@ sudo pronet uninstall
 
 ## نصب بدون دسترسی به گیت‌هاب
 
-نصب‌کنندهٔ آنلاین، ZIP پایهٔ 0.3.12 و ZIP کوچک به‌روزرسانی 0.3.28 را جداگانه با SHA256 بررسی و نسخهٔ جدید را می‌سازد. برای نصب آفلاین، ZIP کامل `pronet-fleet-0.3.28.zip` و `get.sh` را با scp روی سرور بریزید:
+نصب‌کنندهٔ آنلاین، ZIP پایهٔ 0.3.12 و ZIP کوچک به‌روزرسانی 0.3.29 را جداگانه با SHA256 بررسی و نسخهٔ جدید را می‌سازد. برای نصب آفلاین، ZIP کامل `pronet-fleet-0.3.29.zip` و `get.sh` را با scp روی سرور بریزید:
 
 </div>
 
 ```bash
-sudo PRONET_ZIP=/root/pronet-fleet-0.3.28.zip bash get.sh                  # ایران
-sudo PRONET_ZIP=/root/pronet-fleet-0.3.28.zip bash get.sh join PNF1-...    # خارج
+sudo PRONET_ZIP=/root/pronet-fleet-0.3.29.zip bash get.sh                  # ایران
+sudo PRONET_ZIP=/root/pronet-fleet-0.3.29.zip bash get.sh join PNF1-...    # خارج
 ```
 
 <div dir="rtl">
