@@ -1,3 +1,7 @@
+> **0.3.32 — Iran (Unstable Network)** · برای تونل TCP در زمان اختلال، در نصب تازه گزینهٔ ۸ و در منوی ایران گزینهٔ ۱۶ را انتخاب کنید. گزینهٔ ۱ همان حالت عادی است. برای ساخت تونل تازه هر دو سمت را به‌روز کنید.
+
+در این حالت زمان برقراری اولیه تا ۴۰ ثانیه است. در غربال و بررسی پس از نصب حداقل ۴ پاسخ از ۵ و در آزمون نهایی ۱۲ پاسخ از ۱۵ لازم است. این نسبت مربوط به پاسخ‌های آزمایشی برنامه است و درصد افت بسته‌های شبکه را نشان نمی‌دهد. آزمون نهایی در هر جهت یک مگابایت داده و ۵ ثانیه اتصال بیکار را بررسی می‌کند. برای خطای گذرا حداکثر دو تلاش مجدد در مهلت همان مرحله انجام می‌شود. بررسی صحت داده و ارتباط دوطرفه الزامی است. حالت اختلال از حافظهٔ عادی استفاده نمی‌کند و به آن آمار نمی‌فرستد. تنظیمات Gaming تغییر نکرده است.
+
 > **Pronet Multipath 0.3.31** — تونل مستقل آزمایشی با ۴ یا ۸ مسیر. [راهنمای نصب](DIRECT.fa.md)
 
 > **نسخهٔ 0.3.31** — Pronet Direct مستقل از هاشم، گزینهٔ ۱۴ سرور ایران یا ۶ سرور تازه. [آموزش راه‌اندازی](DIRECT.fa.md)
@@ -18,7 +22,7 @@
 
 **مدیریت تونل ایران ⇄ خارج: همهٔ حامل‌ها را روی مسیر واقعی شما تست می‌کند، بهترین را انتخاب می‌کند، پشتیبان آماده نگه می‌دارد و خودش سوییچ می‌کند.**
 
-![version](https://img.shields.io/badge/version-0.3.31-blue)
+![version](https://img.shields.io/badge/version-0.3.32-blue)
 ![platform](https://img.shields.io/badge/platform-Linux%20amd64%20%7C%20arm64-lightgrey)
 ![python](https://img.shields.io/badge/python-3.10%2B-green)
 
@@ -102,7 +106,7 @@ Pronet Fleet برعکس کار می‌کند:
 </div>
 
 ```bash
-bash -c 'p=$(curl -fsSL --connect-timeout 10 --max-time 45 https://cdn.jsdelivr.net/gh/alirezaaabbasii/pronet-fleet@main/installers/0.3.31/install.sh) && test -n "$p" && bash -n <<< "$p" && sudo bash -s -- "$@" <<< "$p"' --
+bash -c 'p=$(curl -fsSL --connect-timeout 10 --max-time 45 https://cdn.jsdelivr.net/gh/alirezaaabbasii/pronet-fleet@main/installers/0.3.32/install.sh) && test -n "$p" && bash -n <<< "$p" && sudo bash -s -- "$@" <<< "$p"' --
 ```
 
 [فایل نصب روی GitHub](install.sh). اگر آدرس CDN روی سرورتان در دسترس نیست، آدرس مستقیم GitHub را اجرا کنید.
@@ -124,7 +128,7 @@ bash -c 'p=$(curl -fsSL --connect-timeout 10 --max-time 45 https://raw.githubuse
 </div>
 
 ```bash
-bash -c 'p=$(curl -fsSL --connect-timeout 10 --max-time 45 https://cdn.jsdelivr.net/gh/alirezaaabbasii/pronet-fleet@main/installers/0.3.31/install.sh) && test -n "$p" && bash -n <<< "$p" && sudo bash -s -- "$@" <<< "$p"' -- join PNF1-...
+bash -c 'p=$(curl -fsSL --connect-timeout 10 --max-time 45 https://cdn.jsdelivr.net/gh/alirezaaabbasii/pronet-fleet@main/installers/0.3.32/install.sh) && test -n "$p" && bash -n <<< "$p" && sudo bash -s -- "$@" <<< "$p"' -- join PNF1-...
 ```
 
 <div dir="rtl">
@@ -163,7 +167,7 @@ bash -c 'p=$(curl -fsSL --connect-timeout 10 --max-time 45 https://cdn.jsdelivr.
 |---|---|---|
 | `--port 2053` یا `--port 2053,2083,8443` | `2053` | پورت(های) کاربر روی ایران؛ اینباند پنل در خارج هم همین پورت‌ها را می‌گیرد |
 | `--name NAME` | خودکار | نام تونل (در گزارش و اعلان‌ها) |
-| `--quality quick\|balanced\|thorough` | `balanced` | مدت اندازه‌گیری هر حامل |
+| `--quality quick\|balanced\|thorough\|iran` | `balanced` | مدت اندازه‌گیری هر حامل |
 | `--profiles a,b,c` یا `all` | همهٔ حامل‌های غیرآزمایشی | محدود یا گسترده کردن فهرست حامل‌های تست |
 | `--direction iran-dials\|foreign-dials` | `iran-dials` | کدام طرف اتصال را باز کند |
 | `--sni host` | خالی | SNI برای حامل‌های SNI |
@@ -237,13 +241,13 @@ sudo pronet uninstall
 
 ## نصب بدون دسترسی به گیت‌هاب
 
-نصب‌کنندهٔ آنلاین، ZIP پایهٔ 0.3.12 و ZIP کوچک به‌روزرسانی 0.3.31 را جداگانه با SHA256 بررسی و نسخهٔ جدید را می‌سازد. برای نصب آفلاین، ZIP کامل `pronet-fleet-0.3.31.zip` و `get.sh` را با scp روی سرور بریزید:
+نصب‌کنندهٔ آنلاین، ZIP پایهٔ 0.3.12 و ZIP کوچک به‌روزرسانی 0.3.32 را جداگانه با SHA256 بررسی و نسخهٔ جدید را می‌سازد. برای نصب آفلاین، ZIP کامل `pronet-fleet-0.3.32.zip` و `get.sh` را با scp روی سرور بریزید:
 
 </div>
 
 ```bash
-sudo PRONET_ZIP=/root/pronet-fleet-0.3.31.zip bash get.sh                  # ایران
-sudo PRONET_ZIP=/root/pronet-fleet-0.3.31.zip bash get.sh join PNF1-...    # خارج
+sudo PRONET_ZIP=/root/pronet-fleet-0.3.32.zip bash get.sh                  # ایران
+sudo PRONET_ZIP=/root/pronet-fleet-0.3.32.zip bash get.sh join PNF1-...    # خارج
 ```
 
 <div dir="rtl">
